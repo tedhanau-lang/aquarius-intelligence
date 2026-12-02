@@ -1,0 +1,3 @@
+## Credits
+
+- Mozilla Organization
