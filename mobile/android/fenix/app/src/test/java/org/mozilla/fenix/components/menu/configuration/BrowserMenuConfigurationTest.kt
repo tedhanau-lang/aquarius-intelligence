@@ -312,19 +312,12 @@ class BrowserMenuConfigurationTest {
     }
 
     @Test
-    fun `WHEN checking the page controls section THEN it contains navigation and bookmark items in Grid mode`() {
+    fun `WHEN checking the page controls section THEN it contains the navigation items in Grid mode and shows their titles`() {
         val pageControlsSection = BrowserMenuConfiguration.allSections().first { it.id == PAGE_CONTROLS_GROUP_ID }
         assertEquals(Grid, pageControlsSection.presentationMode)
-        assertEquals(listOf(Back, Forward, Bookmark, Share, Refresh), pageControlsSection.items)
+        assertEquals(listOf(Back, Forward, Share, Refresh), pageControlsSection.items)
         assertTrue(pageControlsSection.isSticky)
-        assertFalse(pageControlsSection.showTitles)
-    }
-
-    @Test
-    fun `WHEN getting all the browser menu sections THEN only the page controls hide the titles of their items`() {
-        val sectionsHidingTitles = BrowserMenuConfiguration.allSections().filterNot { it.showTitles }.map { it.id }
-
-        assertEquals(listOf(PAGE_CONTROLS_GROUP_ID), sectionsHidingTitles)
+        assertTrue(pageControlsSection.showTitles)
     }
 
     @Test
@@ -431,6 +424,7 @@ class BrowserMenuConfigurationTest {
         assertTrue(
             BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.ExtensionUpdate), null)
         )
+        assertTrue(BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.TabGroups), null))
     }
 
     @Test
@@ -484,6 +478,18 @@ class BrowserMenuConfigurationTest {
                 listOf(SupportedMenuNotifications.ExtensionUpdate),
                 customization,
             )
+        )
+        assertTrue(
+            BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.TabGroups), customization)
+        )
+    }
+
+    @Test
+    fun `GIVEN the tools section is hidden WHEN checking a tab groups notification THEN the menu button is not highlighted`() {
+        val customization = menuInfo(shown = listOf(LIBRARY_GROUP_ID), hidden = listOf(TOOLS_GROUP_ID))
+
+        assertFalse(
+            BrowserMenuConfiguration.hasNotificationToShow(listOf(SupportedMenuNotifications.TabGroups), customization)
         )
     }
 
@@ -667,6 +673,7 @@ class BrowserMenuConfigurationTest {
                         sectionId = TOOLS_GROUP_ID,
                         items =
                             listOf(
+                                CustomizedItemInfo("bookmark"),
                                 CustomizedItemInfo("find_in_page"),
                                 CustomizedItemInfo("desktop_site"),
                                 CustomizedItemInfo("extensions"),
